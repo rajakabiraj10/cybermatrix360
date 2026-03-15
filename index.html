@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberMatrix 360° — Security Maturity Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#07090f;--surface:#0c1120;--surface2:#111827;--panel:#131c2e;
+  --border:rgba(148,163,184,0.1);--border-hover:rgba(148,163,184,0.2);
+  --accent:#3b82f6;--accent-dim:rgba(59,130,246,0.12);--accent-border:rgba(59,130,246,0.35);
+  --emerald:#10b981;--emerald-dim:rgba(16,185,129,0.1);
+  --amber:#f59e0b;--amber-dim:rgba(245,158,11,0.1);
+  --rose:#f43f5e;--rose-dim:rgba(244,63,94,0.1);
+  --violet:#8b5cf6;
+  --text1:#f1f5f9;--text2:#94a3b8;--text3:#475569;
+  --mono:'IBM Plex Mono',monospace;--sans:'DM Sans',sans-serif;--serif:'DM Serif Display',serif;
+}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text1);font-family:var(--sans);min-height:100vh;font-size:14px;line-height:1.6;}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:60px;background:rgba(7,9,15,0.95);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);position:sticky;top:0;z-index:200;}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand-shield{width:34px;height:34px;border:1px solid var(--accent-border);border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--accent-dim);}
+.brand-shield svg{width:16px;height:16px;}
+.brand-title{font-size:14px;font-weight:600;letter-spacing:0.2px;}
+.brand-sub{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:1.5px;text-transform:uppercase;margin-top:1px;}
+.topnav{display:flex;gap:2px;}
+.tnav{padding:6px 16px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:none;color:var(--text2);background:transparent;transition:all 0.2s;font-family:var(--sans);}
+.tnav:hover{color:var(--text1);background:rgba(255,255,255,0.04);}
+.tnav.active{color:var(--accent);background:var(--accent-dim);}
+.online{display:flex;align-items:center;gap:7px;font-size:11px;font-family:var(--mono);color:var(--emerald);}
+.online-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald);box-shadow:0 0 6px var(--emerald);animation:blink 2.5s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+
+.page{padding:32px;max-width:1100px;margin:0 auto;}
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* WELCOME */
+.welcome-wrap{display:grid;grid-template-columns:1fr 420px;gap:48px;align-items:start;padding-top:24px;}
+.eyebrow{font-size:11px;font-family:var(--mono);color:var(--accent);letter-spacing:2px;text-transform:uppercase;margin-bottom:16px;}
+.welcome-left h1{font-family:var(--serif);font-size:42px;line-height:1.15;font-weight:400;margin-bottom:20px;}
+.welcome-left h1 em{color:var(--accent);font-style:normal;}
+.welcome-left p{font-size:14px;color:var(--text2);line-height:1.8;max-width:440px;margin-bottom:32px;}
+.feature-list{display:flex;flex-direction:column;gap:10px;}
+.feature-item{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;}
+.feature-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0;}
+.feature-text strong{font-size:13px;font-weight:500;display:block;margin-bottom:2px;}
+.feature-text span{font-size:12px;color:var(--text2);}
+
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:28px;}
+.form-card h3{font-size:15px;font-weight:600;margin-bottom:6px;}
+.form-card > p{font-size:12px;color:var(--text2);margin-bottom:22px;line-height:1.6;}
+.form-sep{height:1px;background:var(--border);margin:20px 0;}
+.flabel{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px;display:block;}
+.flabel-note{font-size:9px;color:var(--text3);margin-left:6px;letter-spacing:0;text-transform:none;font-family:var(--sans);}
+.finput{width:100%;padding:10px 13px;background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text1);font-family:var(--sans);outline:none;transition:border-color 0.2s;}
+.finput:focus{border-color:var(--accent-border);}
+.fselect{width:100%;padding:10px 13px;background:#080e1c;border:1px solid var(--border);border-radius:8px;font-size:13px;color:var(--text1);font-family:var(--sans);outline:none;cursor:pointer;}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.frow{margin-bottom:16px;}
+
+.compliance-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px;}
+.chip{padding:5px 12px;border:1px solid var(--border);border-radius:20px;font-size:11px;font-family:var(--mono);cursor:pointer;color:var(--text2);transition:all 0.18s;user-select:none;background:transparent;}
+.chip:hover{border-color:var(--border-hover);color:var(--text1);}
+.chip.selected{border-color:var(--accent-border);background:var(--accent-dim);color:var(--accent);}
+
+.btn-start{width:100%;padding:13px;background:var(--accent);color:#fff;font-weight:600;font-size:13px;border:none;border-radius:9px;cursor:pointer;font-family:var(--sans);letter-spacing:0.3px;transition:background 0.2s;margin-top:4px;}
+.btn-start:hover{background:#2563eb;}
+
+/* ASSESSMENT */
+.assess-layout{display:grid;grid-template-columns:240px 1fr;gap:22px;}
+.side-nav{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;position:sticky;top:80px;height:fit-content;}
+.side-label{font-size:9px;font-family:var(--mono);color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;}
+.d-item{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;cursor:pointer;margin-bottom:3px;transition:all 0.18s;color:var(--text2);font-size:12.5px;}
+.d-item:hover{background:rgba(255,255,255,0.04);color:var(--text1);}
+.d-item.active{background:var(--accent-dim);color:var(--accent);font-weight:500;}
+.d-item.done{color:var(--emerald);}
+.d-ico{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,0.05);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;}
+.d-item.active .d-ico{background:var(--accent-dim);}
+.d-item.done .d-ico{background:var(--emerald-dim);}
+.d-check{margin-left:auto;font-size:13px;color:var(--emerald);}
+.prog-wrap{margin-top:18px;padding-top:14px;border-top:1px solid var(--border);}
+.prog-bar-outer{height:3px;background:rgba(255,255,255,0.06);border-radius:2px;margin-bottom:6px;}
+.prog-bar-inner{height:3px;border-radius:2px;background:var(--accent);transition:width 0.4s;}
+.prog-txt{font-size:10px;font-family:var(--mono);color:var(--text3);}
+
+.q-panel{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px;}
+.domain-head{display:flex;align-items:center;gap:14px;padding-bottom:20px;margin-bottom:22px;border-bottom:1px solid var(--border);}
+.domain-head-ico{width:44px;height:44px;border-radius:10px;background:var(--accent-dim);border:1px solid var(--accent-border);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.domain-head-info h2{font-size:16px;font-weight:600;}
+.domain-head-info p{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px;}
+.domain-head-badge{margin-left:auto;padding:4px 12px;border:1px solid var(--border);border-radius:20px;font-size:10px;font-family:var(--mono);color:var(--text3);white-space:nowrap;}
+
+.q-card{margin-bottom:16px;padding:18px 20px;background:rgba(255,255,255,0.015);border:1px solid var(--border);border-radius:10px;transition:border-color 0.2s;}
+.q-card:hover{border-color:var(--border-hover);}
+.q-num{font-size:10px;font-family:var(--mono);color:var(--text3);margin-bottom:7px;letter-spacing:1px;}
+.q-text{font-size:13px;font-weight:500;color:var(--text1);margin-bottom:13px;line-height:1.6;}
+.q-opts{display:flex;flex-direction:column;gap:7px;}
+.q-opt{display:flex;align-items:center;gap:11px;padding:10px 14px;border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all 0.18s;font-size:12.5px;color:var(--text2);}
+.q-opt:hover{border-color:var(--border-hover);color:var(--text1);background:rgba(255,255,255,0.02);}
+.q-opt.sel-good{border-color:rgba(16,185,129,0.4);background:var(--emerald-dim);color:var(--emerald);}
+.q-opt.sel-warn{border-color:rgba(245,158,11,0.35);background:var(--amber-dim);color:var(--amber);}
+.q-opt.sel-bad{border-color:rgba(244,63,94,0.35);background:var(--rose-dim);color:var(--rose);}
+.q-radio{width:15px;height:15px;border-radius:50%;border:1.5px solid currentColor;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.q-radio-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.opt-label{flex:1;}
+
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--border);}
+.btn-prev{padding:9px 20px;background:transparent;border:1px solid var(--border);color:var(--text2);font-size:12px;border-radius:8px;cursor:pointer;font-family:var(--sans);transition:all 0.2s;}
+.btn-prev:hover{border-color:var(--border-hover);color:var(--text1);}
+.btn-next{padding:10px 24px;background:var(--accent);color:#fff;font-weight:600;font-size:12px;border:none;border-radius:8px;cursor:pointer;font-family:var(--sans);transition:background 0.2s;}
+.btn-next:hover{background:#2563eb;}
+.q-progress{font-size:11px;font-family:var(--mono);color:var(--text3);}
+
+/* DASHBOARD */
+.dash-header{margin-bottom:24px;}
+.dash-header h2{font-family:var(--serif);font-size:26px;font-weight:400;margin-bottom:4px;}
+.dash-header p{font-size:12px;color:var(--text2);font-family:var(--mono);}
+
+.score-banner{display:grid;grid-template-columns:140px 1fr auto;gap:28px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:26px 30px;margin-bottom:22px;align-items:center;}
+.score-ring-wrap{position:relative;width:120px;height:120px;}
+.score-ring-wrap canvas{position:absolute;top:0;left:0;}
+.score-mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;}
+.score-num{font-size:30px;font-weight:600;font-family:var(--mono);line-height:1;}
+.score-den{font-size:10px;color:var(--text3);margin-top:2px;}
+.score-meta h3{font-size:18px;font-weight:600;margin-bottom:6px;}
+.level-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 14px;border-radius:20px;font-size:11px;font-family:var(--mono);margin-bottom:12px;}
+.score-meta p{font-size:13px;color:var(--text2);line-height:1.7;max-width:460px;}
+.score-actions{display:flex;flex-direction:column;gap:10px;align-items:flex-end;}
+.btn-report{padding:10px 20px;background:var(--emerald);color:#021a0e;font-weight:700;font-size:12px;border:none;border-radius:8px;cursor:pointer;font-family:var(--sans);white-space:nowrap;transition:opacity 0.2s;}
+.btn-report:hover{opacity:0.88;}
+.btn-retake{padding:9px 20px;background:transparent;border:1px solid var(--border);color:var(--text2);font-size:12px;border-radius:8px;cursor:pointer;font-family:var(--sans);white-space:nowrap;transition:all 0.2s;}
+.btn-retake:hover{border-color:var(--border-hover);color:var(--text1);}
+
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;}
+.card-title{font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px;}
+
+.dbar{margin-bottom:13px;}
+.dbar-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+.dbar-name{font-size:12px;color:var(--text2);}
+.dbar-val{font-size:11px;font-family:var(--mono);}
+.dbar-track{height:5px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;}
+.dbar-fill{height:100%;border-radius:3px;transition:width 0.7s ease;}
+
+.gap-list{display:flex;flex-direction:column;gap:8px;}
+.gap-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:9px;font-size:12px;}
+.gap-badge{flex-shrink:0;padding:2px 8px;border-radius:4px;font-size:9px;font-family:var(--mono);font-weight:600;margin-top:2px;}
+
+.roadmap-list{display:flex;flex-direction:column;gap:10px;}
+.rm-item{display:flex;gap:14px;padding:13px 15px;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,0.015);}
+.rm-badge{padding:4px 10px;border-radius:5px;font-size:9px;font-family:var(--mono);font-weight:700;height:fit-content;white-space:nowrap;margin-top:2px;text-align:center;line-height:1.6;}
+.rm-content h4{font-size:12px;font-weight:600;margin-bottom:3px;}
+.rm-content p{font-size:11px;color:var(--text2);line-height:1.6;}
+
+/* REPORT */
+.report-topbar{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;}
+.report-topbar h2{font-family:var(--serif);font-size:22px;font-weight:400;margin-bottom:4px;}
+.report-topbar p{font-size:11px;font-family:var(--mono);color:var(--text3);}
+.report-actions{display:flex;gap:10px;}
+.btn-dl{padding:10px 22px;background:var(--accent);color:#fff;font-weight:600;font-size:12px;border:none;border-radius:8px;cursor:pointer;font-family:var(--sans);transition:background 0.2s;}
+.btn-dl:hover{background:#2563eb;}
+.btn-back{padding:9px 18px;background:transparent;border:1px solid var(--border);color:var(--text2);font-size:12px;border-radius:8px;cursor:pointer;font-family:var(--sans);}
+
+/* PDF Preview */
+.pdf-shell{background:#fff;color:#1e293b;border-radius:10px;overflow:hidden;}
+.pdf-cover{background:linear-gradient(135deg,#0f172a 0%,#1e3a5f 100%);color:#fff;padding:40px 44px;display:flex;justify-content:space-between;align-items:flex-end;}
+.pdf-cover-left h1{font-family:var(--serif);font-size:24px;font-weight:400;line-height:1.35;margin-bottom:8px;color:#e0eeff;}
+.pdf-cover-left p{font-size:10px;opacity:0.5;font-family:var(--mono);letter-spacing:1px;}
+.pdf-cover-right{text-align:right;}
+.pdf-big-score{font-size:52px;font-weight:700;font-family:var(--mono);line-height:1;}
+.pdf-score-lbl{font-size:10px;opacity:0.5;font-family:var(--mono);margin-top:4px;}
+.pdf-body{padding:32px 44px;}
+.pdf-sec{margin-bottom:26px;}
+.pdf-sec-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:#3b82f6;border-bottom:1px solid #e2e8f0;padding-bottom:7px;margin-bottom:14px;font-family:var(--mono);}
+.pdf-sec p{font-size:12px;line-height:1.8;color:#334155;margin-bottom:8px;}
+.pdf-table{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0;}
+.pdf-table th{background:#f1f5f9;color:#475569;padding:7px 12px;text-align:left;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:0.5px;}
+.pdf-table td{padding:7px 12px;border-bottom:1px solid #f1f5f9;color:#334155;vertical-align:top;}
+.pdf-table tr:last-child td{border-bottom:none;}
+.pdf-pill{display:inline-block;padding:2px 9px;border-radius:4px;font-size:9px;font-weight:700;font-family:var(--mono);}
+.pdf-rec{padding:10px 14px;background:#f8faff;border-left:3px solid #3b82f6;border-radius:0 6px 6px 0;margin:6px 0;font-size:11px;color:#334155;line-height:1.7;}
+.pdf-footer{padding:14px 44px;background:#f8faff;border-top:1px solid #e2e8f0;font-size:9px;color:#94a3b8;display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-shield">
+      <svg viewBox="0 0 16 16" fill="none">
+        <path d="M8 1.5L2.5 4v4c0 3 2 5.5 5.5 6.5C11.5 13.5 13.5 11 13.5 8V4L8 1.5z" stroke="#3b82f6" stroke-width="1.3" fill="none"/>
+        <path d="M5.5 8l2 2 3-3" stroke="#3b82f6" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand-title">CyberMatrix 360°</div>
+      <div class="brand-sub">Maturity Assessment</div>
+    </div>
+  </div>
+  <div class="topnav">
+    <button class="tnav active" onclick="showScreen('welcome')">Overview</button>
+    <button class="tnav" onclick="showScreen('assessment')">Assessment</button>
+    <button class="tnav" onclick="showScreen('dashboard')">Dashboard</button>
+    <button class="tnav" onclick="showScreen('report')">Report</button>
+  </div>
+  <div class="online"><div class="online-dot"></div>System Online</div>
+</div>
+
+<div class="page">
+
+  <!-- WELCOME -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-wrap">
+      <div class="welcome-left">
+        <div class="eyebrow">ISO 27001 · NIST CSF · CIS Controls Aligned</div>
+        <h1>Enterprise <em>Security</em><br>Maturity Assessment</h1>
+        <p>A comprehensive 360° security posture evaluation across seven critical domains. Receive an automated maturity score, detailed gap analysis, and a professional consulting-grade report — instantly.</p>
+        <div class="feature-list">
+          <div class="feature-item">
+            <div class="feature-dot"></div>
+            <div class="feature-text"><strong>7-Domain Evaluation</strong><span>Network, Endpoint, IAM, Cloud, Data, Monitoring &amp; Governance</span></div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-dot" style="background:var(--emerald)"></div>
+            <div class="feature-text"><strong>Automated Scoring Engine</strong><span>Maturity levels from Critical Risk to Advanced Security</span></div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-dot" style="background:var(--violet)"></div>
+            <div class="feature-text"><strong>Professional PDF Report</strong><span>Executive summary, gap analysis &amp; phased remediation roadmap</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-card">
+        <h3>Begin Your Assessment</h3>
+        <p>Provide your organisation's details to generate a tailored security evaluation.</p>
+        <div class="frow">
+          <label class="flabel">Organisation Name</label>
+          <input type="text" class="finput" id="org-name" placeholder="e.g. Acme Corporation">
+        </div>
+        <div class="fgrid2">
+          <div class="frow">
+            <label class="flabel">Industry</label>
+            <select class="fselect" id="org-industry">
+              <option>Financial Services</option>
+              <option>Healthcare</option>
+              <option>Technology</option>
+              <option>Manufacturing</option>
+              <option>Retail / E-Commerce</option>
+              <option>Government</option>
+              <option>Education</option>
+              <option>Energy &amp; Utilities</option>
+              <option>Telecommunications</option>
+            </select>
+          </div>
+          <div class="frow">
+            <label class="flabel">Employees</label>
+            <select class="fselect" id="org-size">
+              <option>1 – 50</option>
+              <option>51 – 200</option>
+              <option>201 – 1,000</option>
+              <option selected>1,001 – 5,000</option>
+              <option>5,000+</option>
+            </select>
+          </div>
+        </div>
+        <div class="fgrid2">
+          <div class="frow">
+            <label class="flabel">IT Staff</label>
+            <input type="text" class="finput" id="org-it" placeholder="e.g. 12">
+          </div>
+          <div class="frow">
+            <label class="flabel">Locations</label>
+            <input type="text" class="finput" id="org-loc" placeholder="e.g. 3 offices">
+          </div>
+        </div>
+        <div class="form-sep"></div>
+        <div class="frow">
+          <label class="flabel">Compliance Frameworks <span class="flabel-note">— select all that apply</span></label>
+          <div class="compliance-chips" id="compliance-chips">
+            <div class="chip" onclick="toggleChip(this)">ISO 27001</div>
+            <div class="chip" onclick="toggleChip(this)">SOC 2</div>
+            <div class="chip" onclick="toggleChip(this)">PCI-DSS</div>
+            <div class="chip" onclick="toggleChip(this)">HIPAA</div>
+            <div class="chip" onclick="toggleChip(this)">GDPR</div>
+            <div class="chip" onclick="toggleChip(this)">NIST CSF</div>
+            <div class="chip" onclick="toggleChip(this)">CIS Controls</div>
+            <div class="chip" onclick="toggleChip(this)">CMMC</div>
+            <div class="chip" onclick="toggleChip(this)">RBI / SEBI</div>
+            <div class="chip" onclick="toggleChip(this)">None</div>
+          </div>
+        </div>
+        <button class="btn-start" onclick="startAssessment()">Begin Security Assessment →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASSESSMENT -->
+  <div class="screen" id="screen-assessment">
+    <div class="assess-layout">
+      <div class="side-nav">
+        <div class="side-label">Domains</div>
+        <div id="domain-nav-list"></div>
+        <div class="prog-wrap">
+          <div class="prog-bar-outer"><div class="prog-bar-inner" id="prog-bar" style="width:0%"></div></div>
+          <div class="prog-txt" id="prog-txt">0 of 7 domains</div>
+        </div>
+      </div>
+      <div class="q-panel" id="q-panel"></div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="screen" id="screen-dashboard">
+    <div class="dash-header">
+      <h2>Security Posture Overview</h2>
+      <p id="dash-meta">Complete the assessment to view results</p>
+    </div>
+    <div class="score-banner" id="score-banner"></div>
+    <div class="dash-grid">
+      <div class="dash-card"><div class="card-title">Domain Scores</div><div id="domain-bars"></div></div>
+      <div class="dash-card"><div class="card-title">Coverage Radar</div><div style="position:relative;width:100%;height:230px;"><canvas id="radarChart"></canvas></div></div>
+      <div class="dash-card"><div class="card-title">Security Gaps Identified</div><div class="gap-list" id="gap-list"></div></div>
+      <div class="dash-card"><div class="card-title">Remediation Roadmap</div><div class="roadmap-list" id="roadmap-list"></div></div>
+    </div>
+  </div>
+
+  <!-- REPORT -->
+  <div class="screen" id="screen-report">
+    <div class="report-topbar">
+      <div>
+        <h2>Security Assessment Report</h2>
+        <p id="report-meta">—</p>
+      </div>
+      <div class="report-actions">
+        <button class="btn-back" onclick="showScreen('dashboard')">← Dashboard</button>
+        <button class="btn-dl" onclick="window.print()">Download / Print PDF</button>
+      </div>
+    </div>
+    <div id="pdf-body"></div>
+  </div>
+
+</div>
+
+<script>
+const DOMAINS=[
+  {id:'network',icon:'🛡️',name:'Network Security',sub:'Firewall · IDS/IPS · Segmentation · VPN',questions:[
+    {q:'Is a Next-Generation Firewall (NGFW) with threat prevention deployed?',gap:'NGFW Deployment',opts:[{t:'Yes — NGFW with advanced threat prevention and application control',s:10,c:'good'},{t:'Yes — Traditional/basic stateful firewall only',s:4,c:'warn'},{t:'No firewall is deployed',s:0,c:'bad'}]},
+    {q:'Is Intrusion Detection/Prevention (IDS/IPS) enabled and actively monitored?',gap:'IDS/IPS Coverage',opts:[{t:'IPS actively blocks threats with real-time automated response',s:10,c:'good'},{t:'IDS in place — alerts generated but no automated blocking',s:5,c:'warn'},{t:'No IDS/IPS deployed',s:0,c:'bad'}]},
+    {q:'Is network segmentation or micro-segmentation implemented?',gap:'Network Segmentation',opts:[{t:'Full micro-segmentation with zero-trust lateral movement controls',s:10,c:'good'},{t:'Basic VLAN separation between departments/zones',s:5,c:'warn'},{t:'Flat network architecture — no segmentation in place',s:0,c:'bad'}]},
+    {q:'How is secure remote access provided to employees?',gap:'Secure Remote Access',opts:[{t:'Zero Trust Network Access (ZTNA) or SD-WAN with device trust',s:10,c:'good'},{t:'Traditional VPN with multi-factor authentication',s:6,c:'warn'},{t:'No secure remote access solution exists',s:0,c:'bad'}]},
+  ]},
+  {id:'endpoint',icon:'💻',name:'Endpoint Security',sub:'EDR · Encryption · Patching · USB Control',questions:[
+    {q:'What level of endpoint protection is deployed across the organisation?',gap:'Endpoint Detection & Response',opts:[{t:'Full EDR with behavioural analytics, threat hunting and automated response',s:10,c:'good'},{t:'Traditional antivirus or antimalware software only',s:3,c:'warn'},{t:'No endpoint protection deployed',s:0,c:'bad'}]},
+    {q:'Is full disk encryption enforced on all endpoints and mobile devices?',gap:'Disk Encryption',opts:[{t:'Centrally enforced via MDM/policy (BitLocker, FileVault) on all devices',s:10,c:'good'},{t:'Partially deployed — applied to laptops but not all device types',s:4,c:'warn'},{t:'No disk encryption in use',s:0,c:'bad'}]},
+    {q:'Is centralised patch management in place for all systems?',gap:'Patch Management',opts:[{t:'Automated — critical patches applied within 72 hours, tested before rollout',s:10,c:'good'},{t:'Manual patching on a monthly or quarterly cycle',s:4,c:'warn'},{t:'No formal patch management process',s:0,c:'bad'}]},
+    {q:'Are removable media and USB devices controlled or restricted?',gap:'Removable Media Control',opts:[{t:'Policy technically enforced via DLP — USB blocked or device-whitelisted',s:10,c:'good'},{t:'Policy exists and is communicated but not technically enforced',s:4,c:'warn'},{t:'No USB or removable media restrictions',s:0,c:'bad'}]},
+  ]},
+  {id:'iam',icon:'🔑',name:'Identity & Access',sub:'MFA · PAM · SSO · Password Policy',questions:[
+    {q:'Is Multi-Factor Authentication (MFA) enforced across the organisation?',gap:'MFA Enforcement',opts:[{t:'MFA enforced on all systems — cloud, VPN, email and internal apps',s:10,c:'good'},{t:'MFA applied to critical systems or privileged accounts only',s:5,c:'warn'},{t:'No MFA deployed',s:0,c:'bad'}]},
+    {q:'Is Privileged Access Management (PAM) implemented for admin accounts?',gap:'Privileged Access Management',opts:[{t:'Full PAM solution with session recording, vault and just-in-time access',s:10,c:'good'},{t:'Separate admin accounts exist but no dedicated PAM tooling',s:4,c:'warn'},{t:'No PAM or privileged access controls',s:0,c:'bad'}]},
+    {q:'Is Single Sign-On (SSO) deployed across enterprise applications?',gap:'Single Sign-On',opts:[{t:'SSO deployed across all enterprise and cloud applications',s:10,c:'good'},{t:'SSO available on select applications only',s:5,c:'warn'},{t:'No SSO solution in place',s:0,c:'bad'}]},
+    {q:'Is a formal password/credential policy technically enforced?',gap:'Password Policy Enforcement',opts:[{t:'Automated enforcement — complexity, rotation, reuse history and breach detection',s:10,c:'good'},{t:'Policy is documented and communicated but relies on manual compliance',s:5,c:'warn'},{t:'No formal password policy exists',s:0,c:'bad'}]},
+  ]},
+  {id:'cloud',icon:'☁️',name:'Cloud Security',sub:'CSPM · Encryption · IAM · Backup',questions:[
+    {q:'Is Cloud Security Posture Management (CSPM) implemented?',gap:'Cloud Posture Management',opts:[{t:'Automated CSPM with continuous misconfiguration detection and alerting',s:10,c:'good'},{t:'Periodic manual cloud security reviews conducted',s:4,c:'warn'},{t:'No cloud security monitoring in place',s:0,c:'bad'}]},
+    {q:'Is cloud data encrypted at rest and in transit with appropriate key management?',gap:'Cloud Data Encryption',opts:[{t:'Customer-managed encryption keys (CMK) with HSM-backed key management',s:10,c:'good'},{t:'Provider-managed default encryption without dedicated key control',s:6,c:'warn'},{t:'No specific cloud data encryption policy',s:0,c:'bad'}]},
+    {q:'Are automated backup and disaster recovery processes in place and tested?',gap:'Cloud Backup & Recovery',opts:[{t:'Automated backups with documented RTO/RPO, tested via regular DR drills',s:10,c:'good'},{t:'Backups configured but recovery has never been formally tested',s:5,c:'warn'},{t:'No cloud backup or recovery strategy',s:0,c:'bad'}]},
+    {q:'Are cloud IAM permissions reviewed and enforced with least-privilege?',gap:'Cloud IAM Governance',opts:[{t:'Continuous least-privilege enforcement with automated access reviews and CIEM',s:10,c:'good'},{t:'Annual manual review of cloud permissions only',s:4,c:'warn'},{t:'No cloud IAM governance process',s:0,c:'bad'}]},
+  ]},
+  {id:'data',icon:'🗄️',name:'Data Security',sub:'Classification · DLP · Encryption at Rest/Transit',questions:[
+    {q:'Is a formal data classification policy implemented and enforced?',gap:'Data Classification',opts:[{t:'Automated classification with labels enforced at creation and storage',s:10,c:'good'},{t:'Manual classification by data owners without technical enforcement',s:5,c:'warn'},{t:'No data classification policy exists',s:0,c:'bad'}]},
+    {q:'Is a Data Loss Prevention (DLP) solution deployed?',gap:'Data Loss Prevention',opts:[{t:'DLP with active policy enforcement across endpoint, email and cloud channels',s:10,c:'good'},{t:'DLP configured in monitoring/audit mode only — no active blocking',s:5,c:'warn'},{t:'No DLP solution deployed',s:0,c:'bad'}]},
+    {q:'Is sensitive data encrypted at rest across all storage systems?',gap:'Encryption at Rest',opts:[{t:'AES-256 or equivalent enforced across all sensitive data repositories',s:10,c:'good'},{t:'Encryption applied selectively — only to certain data categories or systems',s:5,c:'warn'},{t:'No encryption at rest',s:0,c:'bad'}]},
+    {q:'Is data encrypted in transit using TLS 1.2 or higher?',gap:'Encryption in Transit',opts:[{t:'TLS 1.3 enforced across all internal and external communications',s:10,c:'good'},{t:'TLS 1.2 minimum enforced — legacy protocols partially disabled',s:7,c:'warn'},{t:'No enforced encryption in transit policy',s:0,c:'bad'}]},
+  ]},
+  {id:'monitor',icon:'📡',name:'Monitoring & Detection',sub:'SIEM · SOC · Log Management · Incident Response',questions:[
+    {q:'Is a SIEM solution deployed for centralised threat detection and correlation?',gap:'SIEM Deployment',opts:[{t:'SIEM with UEBA, SOAR automation and tuned use-case detection rules',s:10,c:'good'},{t:'Basic log aggregation without correlation rules or structured alerting',s:4,c:'warn'},{t:'No SIEM or centralised log management',s:0,c:'bad'}]},
+    {q:'Is 24/7 security monitoring available?',gap:'SOC Coverage',opts:[{t:'24/7 SOC — internal security team or contracted MSSP',s:10,c:'good'},{t:'Business hours monitoring only — no overnight coverage',s:5,c:'warn'},{t:'No active security monitoring programme',s:0,c:'bad'}]},
+    {q:'Is a documented and tested Incident Response (IR) plan in place?',gap:'Incident Response Capability',opts:[{t:'IR plan with playbooks, tested via tabletop exercises and red team engagements',s:10,c:'good'},{t:'IR plan documented but never formally tested or exercised',s:5,c:'warn'},{t:'No incident response plan exists',s:0,c:'bad'}]},
+    {q:'Is centralised log collection and long-term retention implemented?',gap:'Log Management & Retention',opts:[{t:'Centralised logging with 12+ months retention, integrity protection and alerting',s:10,c:'good'},{t:'Partial log collection from some systems — no unified retention policy',s:4,c:'warn'},{t:'No centralised log management',s:0,c:'bad'}]},
+  ]},
+  {id:'governance',icon:'📋',name:'Governance & Compliance',sub:'Policies · Training · Audit · Vendor Risk',questions:[
+    {q:'Are information security policies formally documented, approved and regularly reviewed?',gap:'Security Policy Governance',opts:[{t:'Comprehensive policies reviewed annually with formal board or CISO approval',s:10,c:'good'},{t:'Policies exist but are outdated, unapproved or informally maintained',s:4,c:'warn'},{t:'No formal information security policies',s:0,c:'bad'}]},
+    {q:'Is ongoing security awareness and phishing simulation training conducted?',gap:'Security Awareness Training',opts:[{t:'Quarterly training with phishing simulations, metrics tracking and role-based modules',s:10,c:'good'},{t:'Annual security awareness training only',s:5,c:'warn'},{t:'No security awareness programme',s:0,c:'bad'}]},
+    {q:'Is a recognised security framework such as ISO 27001 or NIST CSF formally adopted?',gap:'Security Framework Adoption',opts:[{t:'Certified or formally audited against a recognised international framework',s:10,c:'good'},{t:'Framework adopted informally — used as guidance but not formally audited',s:5,c:'warn'},{t:'No recognised security framework adopted',s:0,c:'bad'}]},
+    {q:'Are third-party vendors and supply chain partners assessed for security risk?',gap:'Vendor Risk Management',opts:[{t:'Formal vendor risk programme with annual assessments, questionnaires and contractual controls',s:10,c:'good'},{t:'Ad-hoc vendor security reviews — no formalised programme',s:4,c:'warn'},{t:'No vendor security assessment process',s:0,c:'bad'}]},
+  ]},
+];
+
+const S={org:{},cur:0,answers:{},scores:{},done:new Set(),radar:null};
+
+function toggleChip(el){el.classList.toggle('selected');}
+
+function getCompliance(){
+  const sel=[...document.querySelectorAll('#compliance-chips .chip.selected')].map(c=>c.textContent);
+  return sel.length?sel.join(', '):'None selected';
+}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tnav').forEach(t=>t.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const map={welcome:0,assessment:1,dashboard:2,report:3};
+  document.querySelectorAll('.tnav')[map[name]]?.classList.add('active');
+  if(name==='dashboard') buildDash();
+  if(name==='report') buildReport();
+}
+
+function startAssessment(){
+  S.org={
+    name:document.getElementById('org-name').value||'Your Organisation',
+    industry:document.getElementById('org-industry').value,
+    size:document.getElementById('org-size').value,
+    it:document.getElementById('org-it').value||'N/A',
+    locations:document.getElementById('org-loc').value||'N/A',
+    compliance:getCompliance()
+  };
+  S.cur=0;S.answers={};S.scores={};S.done=new Set();
+  renderNav();renderDomain(0);showScreen('assessment');
+}
+
+function renderNav(){
+  document.getElementById('domain-nav-list').innerHTML=DOMAINS.map((d,i)=>`
+    <div class="d-item ${i===S.cur?'active':''} ${S.done.has(i)?'done':''}" onclick="goDomain(${i})">
+      <div class="d-ico">${d.icon}</div><span>${d.name}</span>
+      ${S.done.has(i)?'<span class="d-check">✓</span>':''}
+    </div>`).join('');
+  document.getElementById('prog-bar').style.width=(S.done.size/7*100)+'%';
+  document.getElementById('prog-txt').textContent=S.done.size+' of 7 domains';
+}
+
+function goDomain(i){S.cur=i;renderDomain(i);renderNav();}
+
+function renderDomain(idx){
+  const d=DOMAINS[idx];
+  const ans=S.answers[d.id]||{};
+  const answered=Object.keys(ans).length;
+  document.getElementById('q-panel').innerHTML=`
+    <div class="domain-head">
+      <div class="domain-head-ico">${d.icon}</div>
+      <div class="domain-head-info"><h2>${d.name}</h2><p>${d.sub}</p></div>
+      <div class="domain-head-badge">${answered} / ${d.questions.length} answered</div>
+    </div>
+    ${d.questions.map((q,qi)=>{
+      const sel=ans[qi];
+      return `<div class="q-card">
+        <div class="q-num">Question ${qi+1} of ${d.questions.length}</div>
+        <div class="q-text">${q.q}</div>
+        <div class="q-opts">
+          ${q.opts.map((o,oi)=>{
+            const cls=sel===oi?'sel-'+o.c:'';
+            return `<div class="q-opt ${cls}" onclick="pick(${idx},${qi},${oi})">
+              <div class="q-radio">${sel===oi?'<div class="q-radio-dot"></div>':''}</div>
+              <span class="opt-label">${o.t}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+    }).join('')}
+    <div class="nav-row">
+      ${idx>0?`<button class="btn-prev" onclick="goDomain(${idx-1})">← Previous</button>`:'<span></span>'}
+      <span class="q-progress">Domain ${idx+1} of ${DOMAINS.length}</span>
+      <button class="btn-next" onclick="advance(${idx})">${idx<6?'Next Domain →':'Complete Assessment →'}</button>
+    </div>`;
+}
+
+function pick(di,qi,oi){
+  const d=DOMAINS[di];
+  if(!S.answers[d.id]) S.answers[d.id]={};
+  S.answers[d.id][qi]=oi;
+  renderDomain(di);
+}
+
+function advance(idx){
+  const d=DOMAINS[idx];
+  const ans=S.answers[d.id]||{};
+  const ua=d.questions.length-Object.keys(ans).length;
+  if(ua>0&&!confirm(ua+' question(s) in "'+d.name+'" are unanswered. Continue anyway?')) return;
+  let score=0;
+  d.questions.forEach((q,qi)=>{const oi=ans[qi];if(oi!==undefined)score+=q.opts[oi].s;});
+  S.scores[d.id]={score,max:d.questions.length*10,pct:Math.round(score/(d.questions.length*10)*100)};
+  S.done.add(idx);
+  if(idx<6){goDomain(idx+1);}
+  else{DOMAINS.forEach(d=>{if(!S.scores[d.id])S.scores[d.id]={score:0,max:40,pct:0};});showScreen('dashboard');}
+}
+
+function overall(){
+  let t=0,m=0;
+  DOMAINS.forEach(d=>{const s=S.scores[d.id]||{score:0,max:40};t+=s.score;m+=s.max;});
+  return Math.round(t/m*100);
+}
+
+function level(p){
+  if(p<=30) return{label:'Critical Risk',color:'#f43f5e',bg:'rgba(244,63,94,0.12)',border:'rgba(244,63,94,0.3)'};
+  if(p<=50) return{label:'Basic Security',color:'#f97316',bg:'rgba(249,115,22,0.12)',border:'rgba(249,115,22,0.3)'};
+  if(p<=70) return{label:'Developing',color:'#f59e0b',bg:'rgba(245,158,11,0.12)',border:'rgba(245,158,11,0.3)'};
+  if(p<=85) return{label:'Mature',color:'#3b82f6',bg:'rgba(59,130,246,0.12)',border:'rgba(59,130,246,0.3)'};
+  return{label:'Advanced Security',color:'#10b981',bg:'rgba(16,185,129,0.12)',border:'rgba(16,185,129,0.3)'};
+}
+
+function buildDash(){
+  const sc=overall();const lv=level(sc);
+  const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('dash-meta').textContent=S.org.name+' · '+S.org.industry+' · Assessed '+date;
+  document.getElementById('score-banner').innerHTML=`
+    <div class="score-ring-wrap">
+      <canvas id="donut" width="120" height="120"></canvas>
+      <div class="score-mid"><div class="score-num" style="color:${lv.color}">${sc}</div><div class="score-den">/100</div></div>
+    </div>
+    <div class="score-meta">
+      <h3>${S.org.name}</h3>
+      <div class="level-pill" style="background:${lv.bg};color:${lv.color};border:1px solid ${lv.border}">
+        <span style="width:7px;height:7px;border-radius:50%;background:${lv.color};display:inline-block;flex-shrink:0;"></span>${lv.label}
+      </div>
+      <p>${S.org.industry} · ${S.org.size} employees · Compliance: ${S.org.compliance}<br>
+      ${sc<50?'Significant security gaps require immediate remediation across multiple domains.':sc<70?'Foundational controls exist. A structured programme is recommended to reach full maturity.':'Strong security foundations established. Continue advancing towards continuous monitoring and zero-trust.'}</p>
+    </div>
+    <div class="score-actions">
+      <button class="btn-report" onclick="showScreen('report')">Generate Report →</button>
+      <button class="btn-retake" onclick="showScreen('assessment')">Retake Assessment</button>
+    </div>`;
+  setTimeout(()=>{
+    const ctx=document.getElementById('donut');
+    if(!ctx) return;
+    new Chart(ctx,{type:'doughnut',data:{datasets:[{data:[sc,100-sc],backgroundColor:[lv.color,'#111827'],borderWidth:0}]},options:{responsive:false,cutout:'80%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+  },80);
+  document.getElementById('domain-bars').innerHTML=DOMAINS.map(d=>{
+    const s=S.scores[d.id]||{pct:0};
+    const c=s.pct>=70?'#10b981':s.pct>=50?'#3b82f6':s.pct>=30?'#f59e0b':'#f43f5e';
+    return `<div class="dbar"><div class="dbar-row"><span class="dbar-name">${d.icon} ${d.name}</span><span class="dbar-val" style="color:${c}">${s.pct}%</span></div><div class="dbar-track"><div class="dbar-fill" style="width:${s.pct}%;background:${c}"></div></div></div>`;
+  }).join('');
+  const gaps=getGaps();
+  document.getElementById('gap-list').innerHTML=gaps.slice(0,7).map(g=>{
+    const cr=g.sev==='Critical';
+    return `<div class="gap-item" style="background:${cr?'rgba(244,63,94,0.06)':'rgba(245,158,11,0.06)'};border:1px solid ${cr?'rgba(244,63,94,0.18)':'rgba(245,158,11,0.18)'}">
+      <span class="gap-badge" style="background:${cr?'rgba(244,63,94,0.2)':'rgba(245,158,11,0.2)'};color:${cr?'#f43f5e':'#f59e0b'}">${g.sev}</span>
+      <div><div style="font-size:12px;font-weight:500;margin-bottom:1px;">${g.gap}</div><div style="font-size:11px;color:var(--text3)">${g.domain}</div></div>
+    </div>`;
+  }).join('')||'<div style="font-size:12px;color:var(--text3);padding:8px 0;">No critical gaps identified — excellent security posture.</div>';
+  document.getElementById('roadmap-list').innerHTML=`
+    <div class="rm-item"><div class="rm-badge" style="background:rgba(244,63,94,0.15);color:#f43f5e;border:1px solid rgba(244,63,94,0.25);">Phase 1<br>0–30d</div><div class="rm-content"><h4>Critical Remediation</h4><p>Deploy MFA across all systems, patch critical vulnerabilities, enforce endpoint encryption and baseline firewall rules.</p></div></div>
+    <div class="rm-item"><div class="rm-badge" style="background:rgba(245,158,11,0.12);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);">Phase 2<br>30–90d</div><div class="rm-content"><h4>Infrastructure Hardening</h4><p>Deploy SIEM and EDR, implement PAM, configure CSPM for cloud, formalise and test the Incident Response plan.</p></div></div>
+    <div class="rm-item"><div class="rm-badge" style="background:rgba(59,130,246,0.12);color:#3b82f6;border:1px solid rgba(59,130,246,0.25);">Phase 3<br>90–180d</div><div class="rm-content"><h4>Advanced Maturity</h4><p>Zero-trust architecture, 24/7 SOC operations, threat hunting, ISO 27001 / SOC 2 certification pursuit.</p></div></div>`;
+  setTimeout(()=>buildRadar(),150);
+}
+
+function buildRadar(){
+  const ctx=document.getElementById('radarChart');
+  if(!ctx) return;
+  if(S.radar){S.radar.destroy();}
+  S.radar=new Chart(ctx,{type:'radar',data:{labels:DOMAINS.map(d=>d.name.split(' ')[0]),datasets:[{label:'Score',data:DOMAINS.map(d=>(S.scores[d.id]||{pct:0}).pct),backgroundColor:'rgba(59,130,246,0.1)',borderColor:'#3b82f6',pointBackgroundColor:'#3b82f6',pointBorderColor:'#07090f',pointRadius:4,borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:100,grid:{color:'rgba(255,255,255,0.05)'},angleLines:{color:'rgba(255,255,255,0.05)'},pointLabels:{color:'#475569',font:{size:10,family:'IBM Plex Mono'}},ticks:{display:false}}}}});
+}
+
+function getGaps(){
+  const gaps=[];
+  DOMAINS.forEach(d=>{
+    const ans=S.answers[d.id]||{};
+    d.questions.forEach((q,qi)=>{
+      const oi=ans[qi];
+      if(oi===undefined||q.opts[oi].s<5) gaps.push({gap:q.gap,domain:d.name,sev:oi===undefined||q.opts[oi].s===0?'Critical':'Medium'});
+    });
+  });
+  return gaps;
+}
+
+const TOOLS={
+  'SIEM Deployment':'Microsoft Sentinel · Splunk Enterprise · Elastic SIEM',
+  'MFA Enforcement':'Microsoft Entra ID · Duo Security · Okta MFA',
+  'Endpoint Detection & Response':'CrowdStrike Falcon · Microsoft Defender XDR · SentinelOne',
+  'NGFW Deployment':'Palo Alto Networks NGFW · Fortinet FortiGate · Check Point Quantum',
+  'Cloud Posture Management':'Wiz · Prisma Cloud · Microsoft Defender for Cloud',
+  'Privileged Access Management':'CyberArk · BeyondTrust · HashiCorp Vault',
+  'Data Loss Prevention':'Microsoft Purview DLP · Forcepoint DLP · Symantec DLP',
+  'SOC Coverage':'Arctic Wolf MSSP · Rapid7 MDR · Internal SOC Buildout',
+  'Incident Response Capability':'IBM SOAR · Palo Alto XSOAR · Splunk SOAR',
+  'Vendor Risk Management':'OneTrust · ProcessUnity · SecurityScorecard',
+  'Network Segmentation':'VMware NSX · Illumio · Cisco ACI',
+  'Secure Remote Access':'Zscaler Private Access · Cloudflare Access · Palo Alto Prisma Access',
+  'Disk Encryption':'Microsoft BitLocker · Apple FileVault · VeraCrypt',
+  'Patch Management':'Microsoft Intune · Ivanti · ManageEngine Patch Manager',
+  'Single Sign-On':'Okta · Microsoft Entra ID · OneLogin',
+};
+
+function buildReport(){
+  const sc=overall();const lv=level(sc);const org=S.org;
+  const date=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+  const ref='CSMA-'+Date.now().toString(36).toUpperCase().slice(-8);
+  document.getElementById('report-meta').textContent=org.name+' · '+date+' · Reference: '+ref+' · CONFIDENTIAL';
+  const gaps=getGaps();
+  const domRows=DOMAINS.map(d=>{
+    const s=S.scores[d.id]||{pct:0};
+    const status=s.pct>=70?'Mature':s.pct>=50?'Developing':s.pct>=30?'Basic':'Critical';
+    const bg=s.pct>=70?'#dcfce7':s.pct>=50?'#dbeafe':s.pct>=30?'#fef3c7':'#fee2e2';
+    const fc=s.pct>=70?'#166534':s.pct>=50?'#1e40af':s.pct>=30?'#92400e':'#991b1b';
+    return `<tr><td>${d.icon} <strong>${d.name}</strong></td><td style="color:#64748b;font-size:10px;">${d.sub}</td><td style="text-align:center;font-weight:700;font-family:'IBM Plex Mono',monospace">${s.pct}%</td><td style="text-align:center;"><span class="pdf-pill" style="background:${bg};color:${fc}">${status}</span></td></tr>`;
+  }).join('');
+  const gapRows=gaps.slice(0,12).map(g=>{
+    const cr=g.sev==='Critical';
+    return `<tr><td>${g.domain}</td><td>${g.gap}</td><td style="text-align:center;"><span class="pdf-pill" style="background:${cr?'#fee2e2':'#fef3c7'};color:${cr?'#991b1b':'#92400e'}">${g.sev}</span></td></tr>`;
+  }).join('');
+  const recHTML=gaps.slice(0,6).map(g=>{
+    const tool=TOOLS[g.gap]||'Engage a qualified security vendor for tooling assessment and deployment guidance';
+    return `<div class="pdf-rec"><strong>${g.gap}:</strong> ${tool}</div>`;
+  }).join('');
+  const scBg=sc>=70?'#dcfce7':sc>=50?'#dbeafe':sc>=30?'#fef3c7':'#fee2e2';
+  const scFc=sc>=70?'#166534':sc>=50?'#1e40af':sc>=30?'#92400e':'#991b1b';
+  document.getElementById('pdf-body').innerHTML=`
+  <div class="pdf-shell">
+    <div class="pdf-cover">
+      <div class="pdf-cover-left">
+        <h1>Cyber Security 360°<br>Maturity Assessment Report</h1>
+        <p>CONFIDENTIAL · ${date} · Reference: ${ref}</p>
+      </div>
+      <div class="pdf-cover-right">
+        <div class="pdf-big-score" style="color:${lv.color}">${sc}</div>
+        <div class="pdf-score-lbl">Overall Score / 100</div>
+        <div style="margin-top:10px;padding:5px 14px;border-radius:20px;font-size:10px;background:rgba(255,255,255,0.08);color:#c7d9f5;font-family:'IBM Plex Mono',monospace;display:inline-block;">${lv.label}</div>
+      </div>
+    </div>
+    <div class="pdf-body">
+      <div class="pdf-sec">
+        <div class="pdf-sec-title">Executive Summary</div>
+        <p>This report presents the findings of a Cyber Security 360° Maturity Assessment conducted for <strong>${org.name}</strong>, a ${org.industry} organisation employing ${org.size} staff across ${org.locations} location(s), with ${org.it} dedicated IT staff. The assessment evaluated security controls across seven critical domains, benchmarked against: <strong>${org.compliance}</strong>.</p>
+        <p>The organisation received an <strong>Overall Maturity Score of ${sc}/100</strong>, placing it at the <span class="pdf-pill" style="background:${scBg};color:${scFc}">${lv.label}</span> tier. ${sc<50?'Immediate and sustained investment in foundational security controls is strongly recommended. Critical gaps exist across multiple domains representing material risk exposure.':sc<70?'A structured improvement programme aligned to the recommendations in this report will advance the organisation to a mature security posture.':'The organisation demonstrates strong security foundations. Continued investment in advanced capabilities and continuous monitoring will sustain and extend this posture.'}</p>
+      </div>
+      <div class="pdf-sec">
+        <div class="pdf-sec-title">Organisation Profile</div>
+        <table class="pdf-table" style="font-size:11px;">
+          <tr><td style="color:#94a3b8;width:140px;padding:5px 12px;">Organisation</td><td style="padding:5px 12px;"><strong>${org.name}</strong></td><td style="color:#94a3b8;width:140px;padding:5px 12px;">Industry Sector</td><td style="padding:5px 12px;">${org.industry}</td></tr>
+          <tr><td style="color:#94a3b8;padding:5px 12px;">Workforce Size</td><td style="padding:5px 12px;">${org.size}</td><td style="color:#94a3b8;padding:5px 12px;">IT Staff</td><td style="padding:5px 12px;">${org.it}</td></tr>
+          <tr><td style="color:#94a3b8;padding:5px 12px;">Office Locations</td><td style="padding:5px 12px;">${org.locations}</td><td style="color:#94a3b8;padding:5px 12px;">Compliance Scope</td><td style="padding:5px 12px;">${org.compliance}</td></tr>
+        </table>
+      </div>
+      <div class="pdf-sec">
+        <div class="pdf-sec-title">Domain-Wise Maturity Analysis</div>
+        <table class="pdf-table">
+          <thead><tr><th>Security Domain</th><th>Coverage Areas</th><th style="text-align:center;">Score</th><th style="text-align:center;">Status</th></tr></thead>
+          <tbody>${domRows}</tbody>
+        </table>
+      </div>
+      <div class="pdf-sec">
+        <div class="pdf-sec-title">Security Gap Analysis</div>
+        ${gaps.length?`<p>The following security gaps were identified based on assessment responses. Items marked Critical represent absent or severely inadequate controls and require immediate attention.</p>
+        <table class="pdf-table"><thead><tr><th>Domain</th><th>Gap Identified</th><th>Risk Level</th></tr></thead><tbody>${gapRows}</tbody></table>`
+        :'<p>No critical security gaps were identified. The organisation maintains strong controls across all assessed domains. Continue monitoring and schedule annual reassessment.</p>'}
+      </div>
+      <div class="pdf-sec">
+        <div class="pdf-sec-title">Priority Recommendations</div>
+        ${recHTML||'<p>Maintain current security posture. Monitor for emerging threats and schedule a full reassessment in 12 months.</p>'}
+      </div>
+      <div class="pdf-sec">
+        <div class="pdf-sec-title">Remediation Roadmap</div>
+        <div class="pdf-rec"><strong>Phase 1 — Critical Remediation (0–30 days):</strong> Address all Critical-severity gaps immediately. Prioritise MFA deployment across all systems, endpoint protection deployment, critical vulnerability patching and firewall baseline hardening. These measures deliver the highest risk reduction per unit of investment and effort.</div>
+        <div class="pdf-rec"><strong>Phase 2 — Infrastructure Security (30–90 days):</strong> Deploy a SIEM platform for centralised threat detection and correlation. Implement a PAM solution to govern privileged access. Configure CSPM for all cloud environments. Formalise and exercise the Incident Response plan through tabletop drills and documented playbooks.</div>
+        <div class="pdf-rec"><strong>Phase 3 — Advanced Maturity (90–180 days):</strong> Adopt a Zero Trust Architecture across network and application access. Establish or procure 24/7 SOC operations. Launch a proactive threat hunting programme. Pursue applicable compliance certifications (ISO 27001, SOC 2 Type II) to formally validate and sustain maturity gains.</div>
+      </div>
+    </div>
+    <div class="pdf-footer">
+      <span>CONFIDENTIAL — Authorised use by ${org.name} only · Do not distribute</span>
+      <span>CyberMatrix 360° Security Maturity Platform · ${new Date().getFullYear()}</span>
+    </div>
+  </div>`;
+}
+
+window.onload=()=>{DOMAINS.forEach(d=>{S.scores[d.id]={score:0,max:40,pct:0};S.answers[d.id]={};});};
+</script>
+</body>
+</html>
